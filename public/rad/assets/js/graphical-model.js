@@ -8,7 +8,7 @@
 
   const W = 900, H = 320, NS = "http://www.w3.org/2000/svg";
   const STEP_MS = 2600, FADE_MS = 800, RES = 192;
-  const SAMPLES = ["imagenet/gallery/macaw", "imagenet/gallery/lesser_panda", "imagenet/leopard", "imagenet/gallery/goldfinch"];
+  const SAMPLES = ["imagenet/gallery/macaw", "imagenet/gallery/lesser_panda", "imagenet/gallery/bald_eagle", "imagenet/gallery/red_fox"];
 
   const XY = 104, UY = 232, XR = 50, UR = 38;
   const NODES = {
@@ -32,7 +32,7 @@
     "Predict a representation from the noisy state: $\\mathbf{u}_T \\sim p_\\phi(\\mathbf{u}_T \\mid \\mathbf{x}_T)$.",
     "Take a denoising step conditioned on it: $\\mathbf{x}_{T-1} \\sim p_\\theta(\\mathbf{x}_{T-1} \\mid \\mathbf{x}_T, \\mathbf{u}_T)$.",
     "Repeat at every step. At step $t$ the state is $\\mathbf{x}_t$.",
-    "Sample $\\mathbf{u}_t \\sim p_\\phi(\\mathbf{u}_t \\mid \\mathbf{x}_t)$. The representation gets sharper as the noise drops.",
+    "Sample $\\mathbf{u}_t \\sim p_\\phi(\\mathbf{u}_t \\mid \\mathbf{x}_t)$. The representation becomes less noisy as $t$ decreases.",
     "Denoise with it: $\\mathbf{x}_{t-1} \\sim p_\\theta(\\mathbf{x}_{t-1} \\mid \\mathbf{x}_t, \\mathbf{u}_t)$.",
     "Repeat until the clean sample $\\mathbf{x}_0$.",
   ];
@@ -114,7 +114,7 @@
     ctx.globalAlpha = 1; ctx.drawImage(noiseCanvas(G), 0, 0, RES, RES);
     ctx.globalAlpha = 1 - t; ctx.drawImage(tiny, 0, 0, RES, RES);
     ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
-    ctx.strokeStyle = "#FBECE6"; ctx.lineWidth = 4;
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--peach").trim() || "#FBECE6"; ctx.lineWidth = 4; // grid gaps match the stage background in either theme
     for (let i = 1; i < G; i++) {
       const o = (i * RES) / G;
       ctx.beginPath(); ctx.moveTo(o, 0); ctx.lineTo(o, RES); ctx.moveTo(0, o); ctx.lineTo(RES, o); ctx.stroke();

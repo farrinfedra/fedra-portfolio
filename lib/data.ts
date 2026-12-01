@@ -142,7 +142,7 @@ export const publicationGroups: PublicationGroup[] = [
         oneLiner:
           "A new class of diffusion models that are faster to train, faster to sample, and parameter-efficient, with a smooth latent space.",
         tags: ["Diffusion"],
-        links: { pdf: "/rad/RAD.pdf", project: "/rad", arxivSoon: true },
+        links: { arxiv: "https://arxiv.org/pdf/2611.38485", pdf: "/rad/RAD.pdf", project: "/rad" },
       },
       {
         title: "Parallel Language Models via Variational Decoding",

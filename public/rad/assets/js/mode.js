@@ -66,21 +66,4 @@
     };
     addEventListener("scroll", hint, { passive: true });
   }
-
-  /* architecture figure: training vs generation path */
-  const arch = document.getElementById("arch"), archSay = document.getElementById("arch-say");
-  if (arch) {
-    const SAY = {
-      train: "<b>Training.</b> u<sub>t</sub> comes from the teacher: noised features of the clean image from a frozen encoder (DINOv2 in our runs). The projector h<sub>ϕ</sub> is pulled toward it by the alignment loss.",
-      gen: "<b>Generation.</b> No encoder. The model's own policy samples u<sub>t</sub> from h<sub>t</sub><sup>ℓ</sup>, then injects it exactly as in training.",
-    };
-    const segBtns = document.querySelectorAll("#arch-seg [data-arch]");
-    const show = m => {
-      arch.dataset.mode = m;
-      segBtns.forEach(b => { const on = b.dataset.arch === m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-      archSay.innerHTML = SAY[m];
-    };
-    segBtns.forEach(b => b.addEventListener("click", () => show(b.dataset.arch)));
-    show("train");
-  }
 })();

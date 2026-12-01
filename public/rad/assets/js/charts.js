@@ -1,6 +1,6 @@
 /* ---------- charts ----------
-   Values were read from the vector data of the paper's figures (Fig. 1c, 3b, 4, 6a)
-   and Table 1; the detailed-view charts use Tables 8-10 of the appendix. */
+   Values follow the paper's figures (Fig. 1b, 3b, 4a, 4c, 6a) and Tables 1 and 6, with the numbers
+   taken from Tables 13, 15, 18 and 20; the detailed-view charts use Tables 13, 14 and 17. */
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, parent) => {
   const n = document.createElementNS(NS, tag);
@@ -46,7 +46,7 @@ function drawChart(host, cfg) {
   (cfg.vlines || []).forEach(v => {
     const g = el("g", { class: "vline" }, svg);
     el("line", { x1: X(v.x), x2: X(v.x), y1: m.t, y2: H - m.b }, g);
-    const t = el("text", { x: X(v.x) + 5, y: H - m.b - 8 }, g); t.textContent = v.label;
+    const t = el("text", { x: X(v.x) + (v.left ? -5 : 5), y: v.top ? m.t + 9 : H - m.b - 8, "text-anchor": v.left ? "end" : "start" }, g); t.textContent = v.label;
   });
 
   // clip for draw-in
@@ -63,8 +63,8 @@ function drawChart(host, cfg) {
   cfg.series.forEach(s => s.pts.forEach(p => {
     const x = X(p[0]), y = Y(p[1]);
     let mk;
-    if (s.cls === "repa") mk = el("rect", { x: x - 3.5, y: y - 3.5, width: 7, height: 7, class: "pt m-repa" }, plot);
-    else mk = el("circle", { cx: x, cy: y, r: s.cls === "rad" ? 4.5 : 3.6, class: "pt m-" + s.cls }, plot);
+    if (s.cls === "repa") mk = el("rect", { x: x - 4.5, y: y - 4.5, width: 9, height: 9, class: "pt m-repa" }, plot);
+    else mk = el("circle", { cx: x, cy: y, r: s.cls === "rad" ? 6 : 4.8, class: "pt m-" + s.cls }, plot);
     pts.push({ x, y, s, p, mk });
   }));
 
@@ -105,6 +105,32 @@ function drawChart(host, cfg) {
   }
 }
 
+/* a small vertical bar chart: one bar per category, value printed on top */
+function drawBars(host, cfg) {
+  const W = host.clientWidth; if (!W) return;
+  const H = Math.max(200, Math.round(W * (+host.dataset.ratio || 0.7)));
+  const m = { t: 38, r: 12, b: 46, l: 38, ...cfg.margin };
+  host.innerHTML = "";
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": cfg.label }, host);
+  const Y = scale(cfg.y, H - m.b, m.t), n = cfg.bars.length, slot = (W - m.l - m.r) / n, bw = Math.min(110, slot * 0.5);
+  const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
+  cfg.y.ticks.forEach(t => {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }, grid);
+    const tx = el("text", { x: m.l - 8, y: Y(t) + 3.5, "text-anchor": "end" }, axis); tx.textContent = t;
+  });
+  cfg.bars.forEach((b, i) => {
+    const cx = m.l + slot * (i + 0.5), y = Y(b.value), y0 = Y(cfg.y.domain[0]);
+    el("rect", { class: "bar b-" + b.cls, x: cx - bw / 2, y, width: bw, height: y0 - y, rx: 3 }, svg);
+    const v = el("text", { class: "bar-val", x: cx, y: y - 8, "text-anchor": "middle" }, svg); v.textContent = b.value.toFixed(1);
+    String(b.label).split("\n").forEach((ln, k) => {
+      const tx = el("text", { class: k ? "" : "bar-lab", x: cx, y: H - m.b + 17 + k * 14, "text-anchor": "middle" }, axis); tx.textContent = ln;
+    });
+  });
+  el("line", { class: "domain", x1: m.l, x2: m.l, y1: 2, y2: H - m.b }, svg);
+  el("line", { class: "domain", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, svg);
+  const ytl = el("text", { class: "axis-title", x: m.l + 6, y: 10 }, svg); ytl.textContent = cfg.y.title || "";
+}
+
 const CHARTS = {
   "c-conv": {
     label: "FID versus training iterations for RAD, REPA and SiT XL/2",
@@ -114,7 +140,7 @@ const CHARTS = {
     series: [
       { name: "SiT-XL/2", cls: "sit", pts: [[400e3, 17.2], [7e6, 8.3]] },
       { name: "REPA-XL/2", cls: "repa", pts: [[50e3, 52.3], [100e3, 19.4], [200e3, 11.1], [400e3, 7.9], [1e6, 6.4], [4e6, 5.9]] },
-      { name: "RAD-XL/2", cls: "rad", pts: [[50e3, 24.4], [100e3, 8.3], [150e3, 5.9], [200e3, 4.6], [400e3, 3.7]] },
+      { name: "RAD-XL/2", cls: "rad", pts: [[50e3, 24.4], [100e3, 7.8], [150e3, 5.7], [200e3, 4.6], [400e3, 3.7]] },
     ],
     arrows: [
       { from: [7e6, 8.3], to: [100e3, 8.3], label: "70×", dx: 40 },
@@ -123,13 +149,13 @@ const CHARTS = {
   },
   "c-steps": {
     label: "FID versus number of sampling steps",
-    x: { type: "log", domain: [4.2, 120], ticks: [5, 10, 25, 50, 100], title: "Euler ODE steps →", tipLabel: "steps " },
+    x: { type: "log", domain: [4.2, 240], ticks: [5, 10, 20, 50, 100, 200], title: "Euler ODE steps →", tipLabel: "steps " },
     y: { type: "log", domain: [3, 80], ticks: [5, 10, 20, 40, 80], title: "FID-50k ↓", tipLabel: "FID" },
     series: [
-      { name: "REPA-XL/2", cls: "repa", pts: [[5, 62.3], [10, 21.9], [25, 10.5], [50, 8.2], [100, 7.4]] },
-      { name: "RAD-XL/2", cls: "rad", pts: [[5, 20.6], [10, 6.8], [25, 4.1], [50, 4.0]] },
+      { name: "REPA-XL/2 (4M)", cls: "repa", pts: [[5, 62.3], [10, 21.9], [15, 15.0], [20, 12.2], [25, 10.5], [50, 8.2], [100, 7.4], [200, 7.2]] },
+      { name: "RAD-XL/2 (150K)", cls: "rad", pts: [[5, 23.7], [10, 9.1], [15, 7.3], [20, 6.7], [25, 6.4], [50, 6.2]] },
     ],
-    arrows: [{ from: [100, 7.4], to: [10, 7.4], label: "10×", dy: 19, dx: 18 }],
+    arrows: [{ from: [200, 7.2], to: [20, 7.2], label: "10×", dy: 22, dx: 40 }],
   },
   "c-size": {
     label: "FID versus model size",
@@ -153,8 +179,27 @@ const CHARTS = {
       { name: "RAD-B/2", cls: "rad", pts: [[4, 62.7], [5, 63.4], [6, 62.1], [8, 56.7], [10, 48.8], [12, 43.3]] },
     ],
   },
+  "c-policy": { /* Table 6 */
+    type: "bars",
+    label: "FID of RAD-B/2 with a deterministic, a Gaussian and a flow policy",
+    y: { type: "lin", domain: [0, 28], ticks: [0, 10, 20], title: "FID-50k ↓" },
+    bars: [
+      { label: "Deterministic\nno noise", value: 25.2, cls: "det" },
+      { label: "Gaussian\nstochastic", value: 10.3, cls: "rad" },
+      { label: "Flow\nstochastic", value: 8.7, cls: "rad" },
+    ],
+  },
+  "c-beta": { /* Fig. 4c, values from Table 18 */
+    label: "FID versus the inference policy scale for RAD-XL/2 at 400K iterations",
+    x: { type: "lin", domain: [0.14, 1.06], ticks: [0.2, 0.4, 0.6, 0.8, 1.0], fmt: v => v.toFixed(1), title: "inference policy scale β →", tipLabel: "β " },
+    y: { type: "log", domain: [3, 60], ticks: [4, 8, 16, 32], title: "FID-50k ↓", tipLabel: "FID" },
+    vlines: [{ x: 1.0, label: "training β", left: true, top: true }],
+    series: [
+      { name: "RAD-XL/2", cls: "rad", pts: [[0.2, 45.9], [0.4, 8.1], [0.6, 4.3], [0.8, 4.0], [1.0, 4.5]] },
+    ],
+  },
 };
-/* detailed view only (App. A.6, Tables 8-10) */
+/* detailed view only (App. A.7, Tables 13, 14, 17) */
 Object.assign(CHARTS, {
   "c-b2": {
     label: "FID versus training iterations for B/2 models",
@@ -172,8 +217,8 @@ Object.assign(CHARTS, {
     x: { type: "log", domain: [2.4, 125], ticks: [3, 10, 30, 100], fmt: v => v + "%", title: "fraction of ImageNet →", tipLabel: "" },
     y: { type: "log", domain: [6, 50], ticks: [10, 20, 40], title: "FID-50k ↓", tipLabel: "FID" },
     series: [
-      { name: "REPA-B/2", cls: "repa", pts: [[3, 40.1], [10, 23.8], [30, 25.7], [100, 26.6]] },
-      { name: "RAD-B/2", cls: "rad", pts: [[3, 33.7], [10, 14.9], [30, 9.7], [100, 8.9]] },
+      { name: "REPA-B/2", cls: "repa", pts: [[3, 33.8], [10, 18.8], [30, 22.4], [100, 22.9]] },
+      { name: "RAD-B/2", cls: "rad", pts: [[3, 32.6], [10, 13.0], [30, 8.9], [100, 7.8]] },
     ],
   },
   "c-unipc": {
@@ -188,7 +233,7 @@ Object.assign(CHARTS, {
   },
 });
 
-const renderAll = () => Object.entries(CHARTS).forEach(([id, cfg]) => { const h = document.getElementById(id); if (h) drawChart(h, cfg); });
+const renderAll = () => Object.entries(CHARTS).forEach(([id, cfg]) => { const h = document.getElementById(id); if (h) (cfg.type === "bars" ? drawBars : drawChart)(h, cfg); });
 renderAll();
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(renderAll, 120); }).observe(document.body);
 document.fonts && document.fonts.ready.then(renderAll);

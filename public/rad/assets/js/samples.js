@@ -3,7 +3,7 @@
 (() => {
   const D = window.RAD_SAMPLES;
   if (!D) return;
-  const nice = s => s.replace(/_/g, " ");
+  const nice = s => s.replace(/_\d+$/, "").replace(/_/g, " "); // "red_fox_2" -> "red fox"
 
   /* ImageNet */
   const gin = document.getElementById("gal-in");
@@ -14,7 +14,7 @@
   });
 
   /* text-to-image, per backbone */
-  const seg = document.getElementById("t2i-seg"), grid = document.getElementById("gal-t2i"), stats = document.getElementById("t2i-stats");
+  const seg = document.getElementById("t2i-seg"), grid = document.getElementById("gal-t2i");
   const models = Object.keys(D.t2i);
   const btns = models.map(m => {
     const b = document.createElement("button");
@@ -24,15 +24,13 @@
     return b;
   });
 
+  if (models.length < 2) seg.style.display = "none"; // a single backbone needs no tab switch
+
   function show(m) {
-    const M = D.t2i[m], s = M.stats;
+    const M = D.t2i[m];
     btns.forEach((b, i) => { const on = models[i] === m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     document.getElementById("t2i-model").textContent = `RAD-${m}`;
     document.getElementById("t2i-blurb").textContent = M.blurb || "";
-    stats.innerHTML =
-      `<div><span class="k">FID-50k ↓</span><b>${s.fid.toFixed(2)}</b><span class="vs">REPA ${s.repaFid.toFixed(2)}</span></div>` +
-      `<div><span class="k">GenEval ↑</span><b>${s.geneval.toFixed(3)}</b><span class="vs">REPA ${s.repaGeneval.toFixed(3)}</span></div>` +
-      `<div class="who">RAD-${m} · same backbone, encoder and data as REPA-${m}</div>`;
     grid.innerHTML = "";
     if (!M.items.length) {
       grid.innerHTML = `<div class="empty">RAD-${m} samples coming soon.</div>`;

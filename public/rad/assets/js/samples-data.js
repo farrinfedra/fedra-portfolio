@@ -1,13 +1,13 @@
 /* ---------- sample galleries: data ----------
-   ImageNet: curated class-conditional RAD samples (256x256, ODE 50 steps, CFG 3.0), assets/img/imagenet/gallery/<name>.jpg
-   Text-to-image: per backbone, assets/img/t2i/<folder>/<src>.jpg. Add B/2 samples by filling T2I["B/2"].items. */
+   ImageNet: class-conditional RAD samples (256x256) taken from the paper's figures (Fig. 1a and Figs. 13-27),
+   assets/img/imagenet/gallery/<name>.jpg. A trailing _2 marks a second sample of the same class.
+   Text-to-image: per backbone, assets/img/t2i/<folder>/<src>.jpg. A second backbone added here gets its own tab. */
 window.RAD_SAMPLES = {
-  imagenet: ["macaw", "red_fox", "jellyfish", "tiger", "balloon", "tree_frog", "castle", "lesser_panda", "peacock", "space_shuttle", "leopard", "monarch", "great_grey_owl", "strawberry", "schooner", "koala", "anemone_fish", "geyser", "golden_retriever", "agaric", "zebra", "toucan", "steam_locomotive", "goldfinch", "king_penguin", "church", "bald_eagle", "pomegranate", "brown_bear", "giant_panda", "ladybug", "bee_eater"],
+  imagenet: ["macaw", "red_fox", "bald_eagle", "cheeseburger", "valley", "lesser_panda", "schooner", "strawberry", "lighthouse", "giant_panda", "lorikeet", "teapot", "arctic_fox", "agaric", "anemone_fish", "church", "zebra", "coral_fungus", "red_fox_2", "valley_2", "macaw_2", "daisy", "giant_panda_2", "schooner_2", "teapot_2", "lorikeet_2", "strawberry_2", "arctic_fox_2", "church_2", "anemone_fish_2", "cheeseburger_2", "lesser_panda_2"],
   t2i: {
     "XL/2": {
       folder: "xl2",
-      blurb: "SiT-XL/2 · 400K iterations on ~9M image–caption pairs · ~37 h on one 8-GPU node",
-      stats: { fid: 3.94, geneval: 0.266, repaFid: 4.31, repaGeneval: 0.258 },
+      blurb: "SiT-XL/2 · 400K iterations on ~9M image–caption pairs",
       items: [
         {"src": "showcase_4.0_000058", "prompt": "A misty mountain lake at sunrise with pine trees reflected in the still water.", "cfg": 4.0},
         {"src": "showcase_4.0_000288", "prompt": "A close-up photo of a red fox sitting in fresh snow, soft morning light, shallow depth of field.", "cfg": 4.0},
@@ -26,7 +26,7 @@ window.RAD_SAMPLES = {
         {"src": "showcase_4.0_000306", "prompt": "A small wooden cabin in an autumn forest, orange and yellow leaves, smoke rising from the chimney.", "cfg": 4.0},
         {"src": "showcase_4.0_000020", "prompt": "A stack of fluffy pancakes topped with blueberries and dripping maple syrup, studio food photography.", "cfg": 4.0},
         {"src": "showcase_4.0_000268", "prompt": "A low-poly 3D render of a floating island with a waterfall and tiny trees, soft lighting.", "cfg": 4.0},
-        {"src": "compositional_3.0_000076", "prompt": "A yellow umbrella above a purple bench in a park.", "cfg": 3.0},
+        {"src": "paper_cat_astronaut", "prompt": "A cat astronaut floating inside a spaceship, looking at the Earth through a round window.", "cfg": 3.0},
         {"src": "showcase_3.0_000305", "prompt": "A cozy reading nook by a rainy window, warm lamp light, stacks of books and a cup of tea.", "cfg": 3.0},
         {"src": "showcase_4.0_000219", "prompt": "An impressionist oil painting of a cottage beside a river surrounded by blooming flowers.", "cfg": 4.0},
         {"src": "styles_3.0_000022", "prompt": "A Japanese ukiyo-e woodblock print of a fox in a snowy forest.", "cfg": 3.0},
@@ -34,12 +34,6 @@ window.RAD_SAMPLES = {
         {"src": "compositional_3.0_000078", "prompt": "A small wooden boat under a big red bridge.", "cfg": 3.0},
         {"src": "showcase_3.0_000108", "prompt": "A lavender field stretching to the horizon under a warm summer sunset.", "cfg": 3.0}
       ],
-    },
-    "B/2": {
-      folder: "b2",
-      blurb: "SiT-B/2 · 400K iterations on ~9M image–caption pairs",
-      stats: { fid: 8.42, geneval: 0.166, repaFid: 10.77, repaGeneval: 0.138 },
-      items: [],
     },
   },
 };

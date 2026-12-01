@@ -21,7 +21,7 @@ if (secnav) {
   const mark = () => {
     const y = window.innerHeight * 0.35;
     let cur = -1;
-    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= y) cur = i; });
+    secs.forEach((s, i) => { if (s && s.offsetParent !== null && s.getBoundingClientRect().top <= y) cur = i; }); // skip sections hidden in the overview
     links.forEach((a, i) => a.classList.toggle("on", i === cur));
   };
   addEventListener("scroll", mark, { passive: true });
