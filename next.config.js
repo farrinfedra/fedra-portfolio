@@ -10,6 +10,8 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: "/rad", destination: "/rad/index.html" },
+      // Conference landing page (QR code target).
+      { source: "/hi", destination: "/hi/index.html" },
       // Unlisted committee scheduling page — delete this line and public/advancement/ to remove it.
       { source: "/advancement", destination: "/advancement/index.html" },
     ];
